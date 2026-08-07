@@ -11,5 +11,8 @@
       "command": "cd frontend && NEXT_PUBLIC_API_BASE=http://localhost:8000/api npm run dev"
     }
   ],
-  "ports": [3000, 8000]
+  "ports": [
+    { "name": "frontend", "port": 3000 },
+    { "name": "backend", "port": 8000 }
+  ]
 }
