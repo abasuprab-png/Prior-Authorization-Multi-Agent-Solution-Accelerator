@@ -1,7 +1,8 @@
 import re
 from datetime import date
+from typing import Any, Literal
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 # ---------------------------------------------------------------------------
 # Request-validation regex (issue #28)
@@ -28,14 +29,44 @@ _ICD10_RE = re.compile(r"^[A-TV-Z][0-9][A-Z0-9](?:\.[A-Z0-9]{1,4})?$")
 _CPT_HCPCS_RE = re.compile(r"^([0-9]{4}[0-9A-Z]|[A-Z][0-9]{4})$")
 
 
+class StepTrialInput(BaseModel):
+    agent: str
+    days: int = 0
+    outcome: str | None = None
+    start_date: str | None = None
+    end_date: str | None = None
+
+
 class PriorAuthRequest(BaseModel):
     patient_name: str
     patient_dob: str
     provider_npi: str
     diagnosis_codes: list[str] = Field(min_length=1)  # ICD-10 codes
-    procedure_codes: list[str] = Field(min_length=1)  # CPT/HCPCS codes
+    # Medical PA: CPT/HCPCS. GLP-1 pharmacy PA may omit when drug_* is set.
+    procedure_codes: list[str] = Field(default_factory=list)
     clinical_notes: str
     insurance_id: str | None = None
+
+    # --- GLP-1 Access OS fields (optional; enable pharmacy pathway) ---
+    service_category: Literal["medical", "glp1"] | None = None
+    request_mode: Literal["provider", "payer", "medical"] | None = None
+    payer_id: str | None = None
+    drug_id: str | None = None
+    drug_brand_name: str | None = None
+    drug_ndc: str | None = None
+    drug_rxnorm: str | None = None
+    indication: (
+        Literal["obesity", "type2_diabetes", "cvd_risk_reduction", "osa"] | None
+    ) = None
+    bmi_current: float | None = None
+    bmi_at_initiation: float | None = None
+    a1c: float | None = None
+    comorbidities: list[str] = Field(default_factory=list)
+    lifestyle_attestation: bool = False
+    step_trials: list[StepTrialInput] = Field(default_factory=list)
+    is_renewal: bool = False
+    pharmacy_npi: str | None = None
+    fhir_patient_id: str | None = None
 
     @field_validator("patient_dob", mode="after")
     @classmethod
@@ -75,8 +106,6 @@ class PriorAuthRequest(BaseModel):
     def _validate_procedure_codes(cls, v: list[str]) -> list[str]:
         # Trim + uppercase, drop empties (frontend "Add Code" UI artifacts).
         cleaned = [c.strip().upper() for c in v if c and c.strip()]
-        if not cleaned:
-            raise ValueError("at least one procedure_code is required")
         for code in cleaned:
             if not _CPT_HCPCS_RE.match(code):
                 raise ValueError(
@@ -84,6 +113,25 @@ class PriorAuthRequest(BaseModel):
                     "(expected format e.g. 27447, 31628, J3490, 0028T)"
                 )
         return cleaned
+
+    @model_validator(mode="after")
+    def _require_procedure_or_drug(self) -> "PriorAuthRequest":
+        has_drug = bool(self.drug_id or self.drug_brand_name or self.drug_ndc or self.drug_rxnorm)
+        is_glp1 = self.service_category == "glp1" or has_drug
+        if not self.procedure_codes and not is_glp1:
+            raise ValueError(
+                "at least one procedure_code is required "
+                "(or provide drug_id / drug_brand_name for GLP-1 pharmacy PA)"
+            )
+        if is_glp1 and not has_drug:
+            raise ValueError(
+                "GLP-1 requests require drug_id, drug_brand_name, drug_ndc, or drug_rxnorm"
+            )
+        if is_glp1 and self.service_category is None:
+            self.service_category = "glp1"
+        if is_glp1 and self.request_mode is None:
+            self.request_mode = "provider"
+        return self
 
 
 class ToolResult(BaseModel):
@@ -218,10 +266,47 @@ class CoverageResult(BaseModel):
     error: str | None = None
 
 
+class DeficiencyItem(BaseModel):
+    criterion_id: str = ""
+    what: str = ""
+    critical: bool = True
+    request: str = ""
+    will_deny_reason: str = ""
+
+
+class PharmacyBenefitsResultModel(BaseModel):
+    agent_name: str = "Pharmacy Benefits Agent"
+    payer_id: str = ""
+    drug_id: str = ""
+    indication: str = ""
+    policy_id: str | None = None
+    formulary_status: str = "unknown"
+    preferred_alternatives: list[str] = []
+    benefit_path: str = "pharmacy"
+    checks_performed: list[dict[str, Any]] = []
+    error: str | None = None
+
+
+class StepTherapyResultModel(BaseModel):
+    agent_name: str = "Step Therapy Agent"
+    required: bool = False
+    satisfied: bool = False
+    status: str = "INSUFFICIENT"
+    required_trials: list[dict[str, Any]] = []
+    matched_trials: list[str] = []
+    missing_trials: list[str] = []
+    deficiency: str | None = None
+    criterion_id: str | None = None
+    checks_performed: list[dict[str, Any]] = []
+    error: str | None = None
+
+
 class AgentResults(BaseModel):
     compliance: ComplianceResult | None = None
     clinical: ClinicalResult | None = None
     coverage: CoverageResult | None = None
+    pharmacy: PharmacyBenefitsResultModel | None = None
+    step_therapy: StepTherapyResultModel | None = None
 
 
 class SynthesisOutput(BaseModel):
@@ -257,7 +342,10 @@ class AuditTrail(BaseModel):
 
 class ReviewResponse(BaseModel):
     request_id: str
-    recommendation: str  # "approve", "pend_for_review"
+    # Medical: approve | pend_for_review
+    # GLP-1 provider: ready_to_submit | needs_evidence | likely_noncovered
+    # GLP-1 payer: approve | pend_for_review | deny
+    recommendation: str
     confidence: float = 0.0
     confidence_level: str = ""  # "HIGH", "MEDIUM", "LOW"
     summary: str
@@ -267,6 +355,8 @@ class ReviewResponse(BaseModel):
     coverage_criteria_not_met: list[str] = []
     missing_documentation: list[str] = []
     documentation_gaps: list[DocumentationGap] = []
+    deficiencies: list[DeficiencyItem] = []
+    suggested_alternatives: list[str] = []
     policy_references: list[str] = []
     decision_gate: str = ""  # "gate_1_provider", "gate_2_codes", "gate_3_necessity", "approved"
     criteria_summary: str = ""  # e.g. "8 of 8 criteria MET"
@@ -276,6 +366,9 @@ class ReviewResponse(BaseModel):
     audit_trail: AuditTrail | None = None
     audit_justification: str | None = None
     audit_justification_pdf: str | None = None  # Base64-encoded PDF
+    mode: str | None = None
+    glp1_routing: dict[str, Any] | None = None
+    glp1_metrics: dict[str, Any] | None = None
 
 
 # --- Decision & Notification models ---

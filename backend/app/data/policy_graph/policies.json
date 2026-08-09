@@ -1,0 +1,421 @@
+{
+  "policies": [
+    {
+      "policy_id": "acme_commercial.wegovy.obesity.v1",
+      "payer_id": "acme_commercial",
+      "drug_id": "wegovy",
+      "indication": "obesity",
+      "version": 1,
+      "effective_from": "2026-01-01",
+      "effective_to": null,
+      "preferred": true,
+      "step_therapy_required": true,
+      "criteria": [
+        {
+          "criterion_id": "acme.wegovy.obesity.bmi",
+          "label": "BMI threshold",
+          "type": "bmi",
+          "required": true,
+          "rules": {
+            "bmi_gte": 30,
+            "or_bmi_gte_with_comorbidity": 27,
+            "qualifying_comorbidities": ["hypertension", "dyslipidemia", "sleep_apnea", "cardiovascular_disease", "type2_diabetes"]
+          },
+          "evidence_fields": ["bmi_current", "bmi_at_initiation", "comorbidities"]
+        },
+        {
+          "criterion_id": "acme.wegovy.obesity.lifestyle",
+          "label": "Lifestyle modification attestation",
+          "type": "attestation",
+          "required": true,
+          "rules": {"requires_lifestyle_attestation": true},
+          "evidence_fields": ["lifestyle_attestation"]
+        },
+        {
+          "criterion_id": "acme.wegovy.obesity.step",
+          "label": "Step therapy — prior weight-loss agent",
+          "type": "step_therapy",
+          "required": true,
+          "rules": {
+            "required_trials": [
+              {"agent": "phentermine", "min_days": 90},
+              {"agent": "orlistat", "min_days": 90}
+            ],
+            "satisfy": "any"
+          },
+          "evidence_fields": ["step_trials"]
+        },
+        {
+          "criterion_id": "acme.wegovy.obesity.diagnosis",
+          "label": "Obesity diagnosis code",
+          "type": "diagnosis",
+          "required": true,
+          "rules": {"icd10_prefixes": ["E66"]},
+          "evidence_fields": ["diagnosis_codes"]
+        }
+      ]
+    },
+    {
+      "policy_id": "acme_commercial.zepbound.obesity.v1",
+      "payer_id": "acme_commercial",
+      "drug_id": "zepbound",
+      "indication": "obesity",
+      "version": 1,
+      "effective_from": "2026-01-01",
+      "effective_to": null,
+      "preferred": false,
+      "step_therapy_required": true,
+      "criteria": [
+        {
+          "criterion_id": "acme.zepbound.obesity.bmi",
+          "label": "BMI threshold",
+          "type": "bmi",
+          "required": true,
+          "rules": {
+            "bmi_gte": 30,
+            "or_bmi_gte_with_comorbidity": 27,
+            "qualifying_comorbidities": ["hypertension", "dyslipidemia", "sleep_apnea", "cardiovascular_disease", "type2_diabetes"]
+          },
+          "evidence_fields": ["bmi_current", "bmi_at_initiation", "comorbidities"]
+        },
+        {
+          "criterion_id": "acme.zepbound.obesity.step",
+          "label": "Step therapy — prefer Wegovy first",
+          "type": "step_therapy",
+          "required": true,
+          "rules": {
+            "required_trials": [
+              {"agent": "wegovy", "min_days": 90},
+              {"agent": "phentermine", "min_days": 90}
+            ],
+            "satisfy": "any"
+          },
+          "evidence_fields": ["step_trials"]
+        },
+        {
+          "criterion_id": "acme.zepbound.obesity.lifestyle",
+          "label": "Lifestyle modification attestation",
+          "type": "attestation",
+          "required": true,
+          "rules": {"requires_lifestyle_attestation": true},
+          "evidence_fields": ["lifestyle_attestation"]
+        },
+        {
+          "criterion_id": "acme.zepbound.obesity.diagnosis",
+          "label": "Obesity diagnosis code",
+          "type": "diagnosis",
+          "required": true,
+          "rules": {"icd10_prefixes": ["E66"]},
+          "evidence_fields": ["diagnosis_codes"]
+        }
+      ]
+    },
+    {
+      "policy_id": "acme_commercial.ozempic.t2d.v1",
+      "payer_id": "acme_commercial",
+      "drug_id": "ozempic",
+      "indication": "type2_diabetes",
+      "version": 1,
+      "effective_from": "2026-01-01",
+      "effective_to": null,
+      "preferred": true,
+      "step_therapy_required": true,
+      "criteria": [
+        {
+          "criterion_id": "acme.ozempic.t2d.diagnosis",
+          "label": "Type 2 diabetes diagnosis",
+          "type": "diagnosis",
+          "required": true,
+          "rules": {"icd10_prefixes": ["E11"]},
+          "evidence_fields": ["diagnosis_codes"]
+        },
+        {
+          "criterion_id": "acme.ozempic.t2d.a1c",
+          "label": "A1c elevation",
+          "type": "lab",
+          "required": true,
+          "rules": {"a1c_gte": 7.0},
+          "evidence_fields": ["a1c"]
+        },
+        {
+          "criterion_id": "acme.ozempic.t2d.step",
+          "label": "Step therapy — metformin trial",
+          "type": "step_therapy",
+          "required": true,
+          "rules": {
+            "required_trials": [{"agent": "metformin", "min_days": 90}],
+            "satisfy": "any"
+          },
+          "evidence_fields": ["step_trials"]
+        }
+      ]
+    },
+    {
+      "policy_id": "northstar_ma.wegovy.cvd.v1",
+      "payer_id": "northstar_ma",
+      "drug_id": "wegovy",
+      "indication": "cvd_risk_reduction",
+      "version": 1,
+      "effective_from": "2026-01-01",
+      "effective_to": null,
+      "preferred": true,
+      "step_therapy_required": false,
+      "criteria": [
+        {
+          "criterion_id": "northstar.wegovy.cvd.bmi",
+          "label": "BMI for CVD indication",
+          "type": "bmi",
+          "required": true,
+          "rules": {
+            "bmi_gte": 27,
+            "or_bmi_gte_with_comorbidity": 27,
+            "qualifying_comorbidities": ["cardiovascular_disease", "myocardial_infarction", "stroke"]
+          },
+          "evidence_fields": ["bmi_current", "comorbidities"]
+        },
+        {
+          "criterion_id": "northstar.wegovy.cvd.comorbidity",
+          "label": "Established CVD",
+          "type": "comorbidity",
+          "required": true,
+          "rules": {
+            "required_any": ["cardiovascular_disease", "myocardial_infarction", "stroke", "pad"]
+          },
+          "evidence_fields": ["comorbidities", "diagnosis_codes"]
+        },
+        {
+          "criterion_id": "northstar.wegovy.cvd.diagnosis",
+          "label": "Supporting diagnosis codes",
+          "type": "diagnosis",
+          "required": true,
+          "rules": {"icd10_prefixes": ["E66", "I25", "I63", "I21"]},
+          "evidence_fields": ["diagnosis_codes"]
+        }
+      ]
+    },
+    {
+      "policy_id": "northstar_ma.zepbound.osa.v1",
+      "payer_id": "northstar_ma",
+      "drug_id": "zepbound",
+      "indication": "osa",
+      "version": 1,
+      "effective_from": "2026-01-01",
+      "effective_to": null,
+      "preferred": true,
+      "step_therapy_required": false,
+      "criteria": [
+        {
+          "criterion_id": "northstar.zepbound.osa.bmi",
+          "label": "BMI for OSA indication",
+          "type": "bmi",
+          "required": true,
+          "rules": {"bmi_gte": 30},
+          "evidence_fields": ["bmi_current"]
+        },
+        {
+          "criterion_id": "northstar.zepbound.osa.diagnosis",
+          "label": "OSA diagnosis",
+          "type": "diagnosis",
+          "required": true,
+          "rules": {"icd10_prefixes": ["G47.33", "G47.3"]},
+          "evidence_fields": ["diagnosis_codes"]
+        },
+        {
+          "criterion_id": "northstar.zepbound.osa.comorbidity",
+          "label": "Documented OSA",
+          "type": "comorbidity",
+          "required": true,
+          "rules": {"required_any": ["sleep_apnea", "osa"]},
+          "evidence_fields": ["comorbidities"]
+        }
+      ]
+    },
+    {
+      "policy_id": "northstar_ma.ozempic.t2d.v1",
+      "payer_id": "northstar_ma",
+      "drug_id": "ozempic",
+      "indication": "type2_diabetes",
+      "version": 1,
+      "effective_from": "2026-01-01",
+      "effective_to": null,
+      "preferred": true,
+      "step_therapy_required": true,
+      "criteria": [
+        {
+          "criterion_id": "northstar.ozempic.t2d.diagnosis",
+          "label": "Type 2 diabetes diagnosis",
+          "type": "diagnosis",
+          "required": true,
+          "rules": {"icd10_prefixes": ["E11"]},
+          "evidence_fields": ["diagnosis_codes"]
+        },
+        {
+          "criterion_id": "northstar.ozempic.t2d.a1c",
+          "label": "A1c elevation",
+          "type": "lab",
+          "required": true,
+          "rules": {"a1c_gte": 6.5},
+          "evidence_fields": ["a1c"]
+        },
+        {
+          "criterion_id": "northstar.ozempic.t2d.step",
+          "label": "Step therapy — metformin",
+          "type": "step_therapy",
+          "required": true,
+          "rules": {
+            "required_trials": [{"agent": "metformin", "min_days": 60}],
+            "satisfy": "any"
+          },
+          "evidence_fields": ["step_trials"]
+        }
+      ]
+    },
+    {
+      "policy_id": "summit_employer.wegovy.obesity.v1",
+      "payer_id": "summit_employer",
+      "drug_id": "wegovy",
+      "indication": "obesity",
+      "version": 1,
+      "effective_from": "2026-01-01",
+      "effective_to": null,
+      "preferred": true,
+      "step_therapy_required": true,
+      "criteria": [
+        {
+          "criterion_id": "summit.wegovy.obesity.bmi",
+          "label": "BMI threshold (strict)",
+          "type": "bmi",
+          "required": true,
+          "rules": {
+            "bmi_gte": 35,
+            "or_bmi_gte_with_comorbidity": 30,
+            "qualifying_comorbidities": ["hypertension", "type2_diabetes", "sleep_apnea"]
+          },
+          "evidence_fields": ["bmi_current", "bmi_at_initiation", "comorbidities"]
+        },
+        {
+          "criterion_id": "summit.wegovy.obesity.lifestyle",
+          "label": "Lifestyle modification attestation",
+          "type": "attestation",
+          "required": true,
+          "rules": {"requires_lifestyle_attestation": true},
+          "evidence_fields": ["lifestyle_attestation"]
+        },
+        {
+          "criterion_id": "summit.wegovy.obesity.step",
+          "label": "Step therapy — two prior agents",
+          "type": "step_therapy",
+          "required": true,
+          "rules": {
+            "required_trials": [
+              {"agent": "phentermine", "min_days": 90},
+              {"agent": "orlistat", "min_days": 90}
+            ],
+            "satisfy": "all"
+          },
+          "evidence_fields": ["step_trials"]
+        },
+        {
+          "criterion_id": "summit.wegovy.obesity.diagnosis",
+          "label": "Obesity diagnosis code",
+          "type": "diagnosis",
+          "required": true,
+          "rules": {"icd10_prefixes": ["E66"]},
+          "evidence_fields": ["diagnosis_codes"]
+        }
+      ]
+    },
+    {
+      "policy_id": "summit_employer.zepbound.obesity.v1",
+      "payer_id": "summit_employer",
+      "drug_id": "zepbound",
+      "indication": "obesity",
+      "version": 1,
+      "effective_from": "2026-01-01",
+      "effective_to": null,
+      "preferred": false,
+      "step_therapy_required": true,
+      "criteria": [
+        {
+          "criterion_id": "summit.zepbound.obesity.bmi",
+          "label": "BMI threshold (strict)",
+          "type": "bmi",
+          "required": true,
+          "rules": {
+            "bmi_gte": 35,
+            "or_bmi_gte_with_comorbidity": 30,
+            "qualifying_comorbidities": ["hypertension", "type2_diabetes", "sleep_apnea"]
+          },
+          "evidence_fields": ["bmi_current", "bmi_at_initiation", "comorbidities"]
+        },
+        {
+          "criterion_id": "summit.zepbound.obesity.step",
+          "label": "Step therapy — Wegovy preferred first",
+          "type": "step_therapy",
+          "required": true,
+          "rules": {
+            "required_trials": [{"agent": "wegovy", "min_days": 90}],
+            "satisfy": "any"
+          },
+          "evidence_fields": ["step_trials"]
+        },
+        {
+          "criterion_id": "summit.zepbound.obesity.lifestyle",
+          "label": "Lifestyle modification attestation",
+          "type": "attestation",
+          "required": true,
+          "rules": {"requires_lifestyle_attestation": true},
+          "evidence_fields": ["lifestyle_attestation"]
+        },
+        {
+          "criterion_id": "summit.zepbound.obesity.diagnosis",
+          "label": "Obesity diagnosis code",
+          "type": "diagnosis",
+          "required": true,
+          "rules": {"icd10_prefixes": ["E66"]},
+          "evidence_fields": ["diagnosis_codes"]
+        }
+      ]
+    },
+    {
+      "policy_id": "summit_employer.ozempic.t2d.v1",
+      "payer_id": "summit_employer",
+      "drug_id": "ozempic",
+      "indication": "type2_diabetes",
+      "version": 1,
+      "effective_from": "2026-01-01",
+      "effective_to": null,
+      "preferred": true,
+      "step_therapy_required": true,
+      "criteria": [
+        {
+          "criterion_id": "summit.ozempic.t2d.diagnosis",
+          "label": "Type 2 diabetes diagnosis",
+          "type": "diagnosis",
+          "required": true,
+          "rules": {"icd10_prefixes": ["E11"]},
+          "evidence_fields": ["diagnosis_codes"]
+        },
+        {
+          "criterion_id": "summit.ozempic.t2d.a1c",
+          "label": "A1c elevation",
+          "type": "lab",
+          "required": true,
+          "rules": {"a1c_gte": 7.0},
+          "evidence_fields": ["a1c"]
+        },
+        {
+          "criterion_id": "summit.ozempic.t2d.step",
+          "label": "Step therapy — metformin",
+          "type": "step_therapy",
+          "required": true,
+          "rules": {
+            "required_trials": [{"agent": "metformin", "min_days": 90}],
+            "satisfy": "any"
+          },
+          "evidence_fields": ["step_trials"]
+        }
+      ]
+    }
+  ]
+}

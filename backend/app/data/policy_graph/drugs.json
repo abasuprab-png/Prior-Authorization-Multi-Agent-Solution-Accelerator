@@ -1,0 +1,31 @@
+{
+  "drugs": [
+    {
+      "drug_id": "wegovy",
+      "brand_name": "Wegovy",
+      "generic_name": "semaglutide",
+      "rxnorm": "2557572",
+      "ndc_prefixes": ["00169-4525", "00169-4501", "00169-4505"],
+      "hcpcs": ["J3490"],
+      "indications": ["obesity", "cvd_risk_reduction"]
+    },
+    {
+      "drug_id": "zepbound",
+      "brand_name": "Zepbound",
+      "generic_name": "tirzepatide",
+      "rxnorm": "2669195",
+      "ndc_prefixes": ["0002-2506", "0002-2457", "0002-2484"],
+      "hcpcs": ["J3490"],
+      "indications": ["obesity", "osa"]
+    },
+    {
+      "drug_id": "ozempic",
+      "brand_name": "Ozempic",
+      "generic_name": "semaglutide",
+      "rxnorm": "1991302",
+      "ndc_prefixes": ["00169-4132", "00169-4181", "00169-4772"],
+      "hcpcs": ["J3490"],
+      "indications": ["type2_diabetes", "cvd_risk_reduction"]
+    }
+  ]
+}

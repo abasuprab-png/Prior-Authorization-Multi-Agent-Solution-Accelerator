@@ -5,7 +5,12 @@ import { toast } from "sonner";
 import { Loader2, Plus, X, FlaskConical, User, CalendarDays, Hash, CreditCard, Stethoscope, FileText, Send } from "lucide-react";
 import type { PriorAuthRequest, ReviewResponse, ReviewProgress, ProgressEvent, AgentId } from "@/lib/types";
 import { submitReviewStream } from "@/lib/api";
-import { SAMPLE_REQUEST } from "@/lib/sample-case";
+import {
+  SAMPLE_REQUEST,
+  SAMPLE_GLP1_READY,
+  SAMPLE_GLP1_NEEDS_EVIDENCE,
+  SAMPLE_GLP1_OZEMPIC,
+} from "@/lib/sample-case";
 import { ProgressTracker } from "@/components/progress-tracker";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -99,8 +104,8 @@ export function UploadForm({ onReviewComplete }: UploadFormProps) {
     );
   }
 
-  function loadSample() {
-    setForm({ ...SAMPLE_REQUEST });
+  function loadSample(sample: PriorAuthRequest = SAMPLE_REQUEST) {
+    setForm({ ...sample });
     setError(null);
   }
 
@@ -118,14 +123,22 @@ export function UploadForm({ onReviewComplete }: UploadFormProps) {
         .filter((c) => c),
     };
 
+    const isGlp1 =
+      cleaned.service_category === "glp1" ||
+      Boolean(cleaned.drug_id || cleaned.drug_brand_name || cleaned.drug_ndc);
+
     // Pre-submit guards mirror backend Pydantic validators (issue #28)
     // so an obviously invalid form never burns a backend round-trip.
     if (cleaned.diagnosis_codes.length === 0) {
       setError("Add at least one diagnosis code (ICD-10).");
       return;
     }
-    if (cleaned.procedure_codes.length === 0) {
+    if (!isGlp1 && cleaned.procedure_codes.length === 0) {
       setError("Add at least one procedure code (CPT/HCPCS).");
+      return;
+    }
+    if (isGlp1 && !(cleaned.drug_id || cleaned.drug_brand_name || cleaned.drug_ndc)) {
+      setError("GLP-1 requests require a drug (drug_id or brand name).");
       return;
     }
     if (cleaned.patient_dob && cleaned.patient_dob > new Date().toISOString().slice(0, 10)) {
@@ -146,9 +159,7 @@ export function UploadForm({ onReviewComplete }: UploadFormProps) {
         setProgress(null);
         onReviewComplete(result);
         toast.success("Review complete", {
-          description: result.recommendation === "approve"
-            ? "Recommendation: Approve"
-            : "Recommendation: Pend for Review",
+          description: `Recommendation: ${result.recommendation}`,
         });
       },
       (errMsg) => {
@@ -172,10 +183,24 @@ export function UploadForm({ onReviewComplete }: UploadFormProps) {
             Enter patient and procedure details for AI-assisted clinical review
           </p>
         </div>
-        <Button variant="secondary" size="sm" onClick={loadSample}>
-          <FlaskConical className="mr-1 h-3.5 w-3.5" />
-          Load Sample Case
-        </Button>
+        <div className="flex flex-wrap gap-2 justify-end">
+          <Button variant="secondary" size="sm" onClick={() => loadSample(SAMPLE_REQUEST)}>
+            <FlaskConical className="mr-1 h-3.5 w-3.5" />
+            Medical sample
+          </Button>
+          <Button variant="secondary" size="sm" onClick={() => loadSample(SAMPLE_GLP1_READY)}>
+            <FlaskConical className="mr-1 h-3.5 w-3.5" />
+            Wegovy ready
+          </Button>
+          <Button variant="secondary" size="sm" onClick={() => loadSample(SAMPLE_GLP1_NEEDS_EVIDENCE)}>
+            <FlaskConical className="mr-1 h-3.5 w-3.5" />
+            Zepbound gaps
+          </Button>
+          <Button variant="secondary" size="sm" onClick={() => loadSample(SAMPLE_GLP1_OZEMPIC)}>
+            <FlaskConical className="mr-1 h-3.5 w-3.5" />
+            Ozempic T2D
+          </Button>
+        </div>
       </CardHeader>
 
       <CardContent>

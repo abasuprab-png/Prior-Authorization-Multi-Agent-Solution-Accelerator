@@ -56,6 +56,30 @@ services:
                     cpu: "1"
                     memory: 2Gi
             startupCommand: python main.py
+    pharmacy-benefits-agent:
+        project: ./agents/pharmacy
+        host: azure.ai.agent
+        language: docker
+        docker:
+            remoteBuild: true
+        config:
+            container:
+                resources:
+                    cpu: "0.5"
+                    memory: 1Gi
+            startupCommand: python main.py
+    step-therapy-agent:
+        project: ./agents/step-therapy
+        host: azure.ai.agent
+        language: docker
+        docker:
+            remoteBuild: true
+        config:
+            container:
+                resources:
+                    cpu: "0.5"
+                    memory: 1Gi
+            startupCommand: python main.py
 hooks:
     postdeploy:
         windows:

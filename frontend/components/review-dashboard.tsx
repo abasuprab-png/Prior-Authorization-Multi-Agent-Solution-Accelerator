@@ -10,6 +10,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { ConfidenceBar } from "@/components/confidence-bar";
 import { AgentDetails } from "@/components/agent-details";
 import { DecisionPanel } from "@/components/decision-panel";
+import { DeficiencyChecklist } from "@/components/deficiency-checklist";
 import {
   CheckCircle2,
   ShieldAlert,
@@ -93,13 +94,27 @@ export function ReviewDashboard({ review: rawReview }: ReviewDashboardProps) {
             </CardTitle>
             <Badge
               variant={
-                review.recommendation === "approve" ? "success" : "warning"
+                review.recommendation === "approve" ||
+                review.recommendation === "ready_to_submit"
+                  ? "success"
+                  : review.recommendation === "deny" ||
+                      review.recommendation === "likely_noncovered"
+                    ? "destructive"
+                    : "warning"
               }
               className="text-sm px-3 py-1"
             >
               {review.recommendation === "approve"
                 ? "Recommend Approve"
-                : "Pend for Review"}
+                : review.recommendation === "ready_to_submit"
+                  ? "Ready to Submit"
+                  : review.recommendation === "needs_evidence"
+                    ? "Needs Evidence"
+                    : review.recommendation === "likely_noncovered"
+                      ? "Likely Non-Covered"
+                      : review.recommendation === "deny"
+                        ? "Deny"
+                        : "Pend for Review"}
             </Badge>
             <Badge variant="outline" className="text-sm">{review.confidence_level}</Badge>
           </div>
@@ -116,6 +131,8 @@ export function ReviewDashboard({ review: rawReview }: ReviewDashboardProps) {
           </div>
         </CardContent>
       </Card>
+
+      <DeficiencyChecklist review={review} />
 
       {/* Tool checks */}
       {(review.tool_results?.length ?? 0) > 0 && (

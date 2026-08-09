@@ -14,6 +14,8 @@ class Settings:
     HOSTED_AGENT_COMPLIANCE_URL: str = os.getenv("HOSTED_AGENT_COMPLIANCE_URL", "")
     HOSTED_AGENT_COVERAGE_URL: str = os.getenv("HOSTED_AGENT_COVERAGE_URL", "")
     HOSTED_AGENT_SYNTHESIS_URL: str = os.getenv("HOSTED_AGENT_SYNTHESIS_URL", "")
+    HOSTED_AGENT_PHARMACY_URL: str = os.getenv("HOSTED_AGENT_PHARMACY_URL", "")
+    HOSTED_AGENT_STEP_THERAPY_URL: str = os.getenv("HOSTED_AGENT_STEP_THERAPY_URL", "")
 
     # ── Foundry Hosted Agents mode ──────────────────────────────────────────────
     # On Azure (azd up), Bicep injects AZURE_AI_PROJECT_ENDPOINT and the 4 agent
@@ -32,6 +34,12 @@ class Settings:
     )
     HOSTED_AGENT_SYNTHESIS_NAME: str = os.getenv(
         "HOSTED_AGENT_SYNTHESIS_NAME", "synthesis-agent"
+    )
+    HOSTED_AGENT_PHARMACY_NAME: str = os.getenv(
+        "HOSTED_AGENT_PHARMACY_NAME", "pharmacy-benefits-agent"
+    )
+    HOSTED_AGENT_STEP_THERAPY_NAME: str = os.getenv(
+        "HOSTED_AGENT_STEP_THERAPY_NAME", "step-therapy-agent"
     )
 
     HOSTED_AGENT_TIMEOUT_SECONDS: float = float(

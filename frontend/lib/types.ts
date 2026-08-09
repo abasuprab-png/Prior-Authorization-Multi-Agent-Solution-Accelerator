@@ -1,3 +1,11 @@
+export interface StepTrialInput {
+  agent: string;
+  days: number;
+  outcome?: string;
+  start_date?: string;
+  end_date?: string;
+}
+
 export interface PriorAuthRequest {
   patient_name: string;
   patient_dob: string;
@@ -6,6 +14,31 @@ export interface PriorAuthRequest {
   procedure_codes: string[];
   clinical_notes: string;
   insurance_id?: string;
+  service_category?: "medical" | "glp1";
+  request_mode?: "provider" | "payer" | "medical";
+  payer_id?: string;
+  drug_id?: string;
+  drug_brand_name?: string;
+  drug_ndc?: string;
+  drug_rxnorm?: string;
+  indication?: "obesity" | "type2_diabetes" | "cvd_risk_reduction" | "osa";
+  bmi_current?: number;
+  bmi_at_initiation?: number;
+  a1c?: number;
+  comorbidities?: string[];
+  lifestyle_attestation?: boolean;
+  step_trials?: StepTrialInput[];
+  is_renewal?: boolean;
+  pharmacy_npi?: string;
+  fhir_patient_id?: string;
+}
+
+export interface DeficiencyItem {
+  criterion_id: string;
+  what: string;
+  critical: boolean;
+  request: string;
+  will_deny_reason: string;
 }
 
 export interface ToolResult {
@@ -137,10 +170,39 @@ export interface CoverageResult {
   error?: string;
 }
 
+export interface PharmacyBenefitsResult {
+  agent_name: string;
+  payer_id: string;
+  drug_id: string;
+  indication: string;
+  policy_id?: string | null;
+  formulary_status: string;
+  preferred_alternatives: string[];
+  benefit_path: string;
+  checks_performed: Array<Record<string, string>>;
+  error?: string;
+}
+
+export interface StepTherapyResult {
+  agent_name: string;
+  required: boolean;
+  satisfied: boolean;
+  status: string;
+  required_trials: Array<Record<string, unknown>>;
+  matched_trials: string[];
+  missing_trials: string[];
+  deficiency?: string | null;
+  criterion_id?: string | null;
+  checks_performed: Array<Record<string, string>>;
+  error?: string;
+}
+
 export interface AgentResults {
   compliance?: ComplianceResult;
   clinical?: ClinicalResult;
   coverage?: CoverageResult;
+  pharmacy?: PharmacyBenefitsResult;
+  step_therapy?: StepTherapyResult;
 }
 
 export interface AuditTrail {
@@ -158,9 +220,17 @@ export interface SynthesisAuditTrail {
   agents_consulted?: string[];
 }
 
+export type Recommendation =
+  | "approve"
+  | "pend_for_review"
+  | "deny"
+  | "ready_to_submit"
+  | "needs_evidence"
+  | "likely_noncovered";
+
 export interface ReviewResponse {
   request_id: string;
-  recommendation: "approve" | "pend_for_review";
+  recommendation: Recommendation;
   confidence: number;
   confidence_level: string; // "HIGH" | "MEDIUM" | "LOW"
   summary: string;
@@ -170,6 +240,8 @@ export interface ReviewResponse {
   coverage_criteria_not_met: string[];
   missing_documentation: string[];
   documentation_gaps: DocumentationGap[];
+  deficiencies?: DeficiencyItem[];
+  suggested_alternatives?: string[];
   policy_references: string[];
   decision_gate?: string;   // "gate_1_provider" | "gate_2_codes" | "gate_3_necessity" | "approved"
   criteria_summary?: string; // e.g. "8 of 8 criteria MET"
@@ -179,6 +251,9 @@ export interface ReviewResponse {
   audit_trail?: AuditTrail;
   audit_justification?: string;
   audit_justification_pdf?: string;
+  mode?: string;
+  glp1_routing?: Record<string, unknown>;
+  glp1_metrics?: Record<string, unknown>;
 }
 
 // --- Progress tracking types (SSE streaming) ---
@@ -194,7 +269,9 @@ export type AgentId =
   | "compliance"
   | "clinical"
   | "coverage"
-  | "synthesis";
+  | "synthesis"
+  | "pharmacy"
+  | "step_therapy";
 
 export type AgentStatus = "pending" | "running" | "done" | "error";
 

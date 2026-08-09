@@ -18,6 +18,9 @@ from app.models.schemas import (
     ClinicalResult,
     CoverageResult,
     DocumentationGap,
+    DeficiencyItem,
+    PharmacyBenefitsResultModel,
+    StepTherapyResultModel,
 )
 from app.agents.orchestrator import (
     run_multi_agent_review,
@@ -25,6 +28,7 @@ from app.agents.orchestrator import (
     get_review,
     list_reviews,
 )
+from app.agents.glp1_orchestrator import is_glp1_request, run_glp1_review
 
 logger = logging.getLogger(__name__)
 
@@ -65,10 +69,15 @@ def _build_review_response(request_id: str, result: dict) -> ReviewResponse:
         coverage_raw["checks_performed"] = _generate_coverage_checks(coverage_raw)
         agent_raw["coverage"] = coverage_raw
 
+    pharmacy_raw = agent_raw.get("pharmacy")
+    step_raw = agent_raw.get("step_therapy")
+
     agent_results = AgentResults(
         compliance=_safe_parse(ComplianceResult, compliance_raw),
         clinical=_safe_parse(ClinicalResult, clinical_raw),
         coverage=_safe_parse(CoverageResult, coverage_raw),
+        pharmacy=_safe_parse(PharmacyBenefitsResultModel, pharmacy_raw),
+        step_therapy=_safe_parse(StepTherapyResultModel, step_raw),
     )
 
     # Parse audit trail
@@ -85,6 +94,12 @@ def _build_review_response(request_id: str, result: dict) -> ReviewResponse:
     if not doc_gaps and agent_results.coverage and agent_results.coverage.documentation_gaps:
         doc_gaps = agent_results.coverage.documentation_gaps
 
+    deficiencies = []
+    for d in result.get("deficiencies", []):
+        parsed = _safe_parse(DeficiencyItem, d)
+        if parsed:
+            deficiencies.append(parsed)
+
     return ReviewResponse(
         request_id=request_id,
         recommendation=result.get("recommendation", "pend_for_review"),
@@ -97,6 +112,8 @@ def _build_review_response(request_id: str, result: dict) -> ReviewResponse:
         coverage_criteria_not_met=result.get("coverage_criteria_not_met", []),
         missing_documentation=result.get("missing_documentation", []),
         documentation_gaps=doc_gaps,
+        deficiencies=deficiencies,
+        suggested_alternatives=result.get("suggested_alternatives", []),
         policy_references=result.get("policy_references", []),
         decision_gate=result.get("decision_gate", ""),
         criteria_summary=result.get("criteria_summary", ""),
@@ -112,7 +129,18 @@ def _build_review_response(request_id: str, result: dict) -> ReviewResponse:
         audit_trail=audit_trail,
         audit_justification=result.get("audit_justification"),
         audit_justification_pdf=result.get("audit_justification_pdf"),
+        mode=result.get("mode"),
+        glp1_routing=result.get("glp1_routing"),
+        glp1_metrics=result.get("glp1_metrics"),
     )
+
+
+async def _dispatch_review(request_data: dict, on_progress=None) -> dict:
+    """Route medical PA vs GLP-1 Access OS pipelines."""
+    request_data = {**request_data}
+    if is_glp1_request(request_data):
+        return await run_glp1_review(request_data, on_progress=on_progress)
+    return await run_multi_agent_review(request_data, on_progress=on_progress)
 
 
 @router.post("/review", response_model=ReviewResponse)
@@ -128,9 +156,11 @@ async def submit_review(request: PriorAuthRequest):
     trail, and an audit justification document.
     """
     request_id = str(uuid.uuid4())
+    payload = request.model_dump()
+    payload["request_id"] = request_id
 
     try:
-        result = await run_multi_agent_review(request.model_dump())
+        result = await _dispatch_review(payload)
     except Exception as e:
         raise HTTPException(
             status_code=500,
@@ -160,8 +190,10 @@ async def submit_review_stream(request: PriorAuthRequest, http_request: Request)
 
     async def run_review() -> None:
         try:
-            result = await run_multi_agent_review(
-                request.model_dump(), on_progress=on_progress
+            payload = request.model_dump()
+            payload["request_id"] = request_id
+            result = await _dispatch_review(
+                payload, on_progress=on_progress
             )
             logger.info("Building review response for %s", request_id)
             response = _build_review_response(request_id, result)
