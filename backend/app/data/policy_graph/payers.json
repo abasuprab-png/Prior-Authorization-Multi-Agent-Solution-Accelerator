@@ -1,0 +1,22 @@
+{
+  "payers": [
+    {
+      "payer_id": "acme_commercial",
+      "name": "Acme Commercial Health",
+      "plan_type": "commercial",
+      "pbm": "acme_pbm"
+    },
+    {
+      "payer_id": "northstar_ma",
+      "name": "Northstar Medicare Advantage",
+      "plan_type": "medicare_advantage",
+      "pbm": "northstar_pbm"
+    },
+    {
+      "payer_id": "summit_employer",
+      "name": "Summit Employer Group",
+      "plan_type": "employer_self_funded",
+      "pbm": "summit_pbm"
+    }
+  ]
+}

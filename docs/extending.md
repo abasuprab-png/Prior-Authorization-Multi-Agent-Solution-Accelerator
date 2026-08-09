@@ -4,7 +4,11 @@
 
 The multi-agent pipeline can be extended with additional agent roles (e.g., a
 Pharmacy Benefits agent, Prior Treatment Verification agent, or Financial
-Review agent). Each agent follows a consistent pattern across seven files:
+Review agent). **GLP-1 Access OS already ships** Pharmacy Benefits and Step
+Therapy agents plus a deterministic Policy Graph pathway — see
+[prd/glp1-access-os.md](../prd/glp1-access-os.md) and [docs/glp1/](./glp1/).
+
+Each new agent follows a consistent pattern across seven files:
 
 **Step 1 — Agent container** (`agents/new-agent/main.py` + `agents/new-agent/schemas.py`):
 

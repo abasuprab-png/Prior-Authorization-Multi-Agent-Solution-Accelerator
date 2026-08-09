@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
 from app.observability import setup_observability
-from app.routers import review, decision, agents
+from app.routers import review, decision, agents, glp1
 
 # Configure logging — level controlled by LOG_LEVEL env var (default INFO for prod).
 # Set LOG_LEVEL=DEBUG in .env or container env for verbose local development.
@@ -19,8 +19,11 @@ setup_observability()
 
 app = FastAPI(
     title="Prior Authorization Review API",
-    description="Prior auth review powered by Azure OpenAI gpt-5.4 via Microsoft Agent Framework",
-    version="0.1.0",
+    description=(
+        "Prior auth review powered by Azure OpenAI gpt-5.4 via Microsoft Agent "
+        "Framework, plus GLP-1 Access OS (policy graph, provider-mode readiness)."
+    ),
+    version="0.2.0",
 )
 
 # CORS: allow the configured frontend origin. Localhost dev origins are added
@@ -40,6 +43,7 @@ app.add_middleware(
 app.include_router(review.router, prefix="/api")
 app.include_router(decision.router, prefix="/api")
 app.include_router(agents.router, prefix="/api")
+app.include_router(glp1.router, prefix="/api")
 
 
 @app.get("/health")

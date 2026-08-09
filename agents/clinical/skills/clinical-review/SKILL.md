@@ -324,3 +324,20 @@ Before completing, verify:
 - Do NOT generate fake data if an MCP call fails
 - Do NOT skip the extraction confidence calculation
 - Do NOT leave `tool_results` empty — record every MCP call made
+
+## GLP-1 Evidence Extraction
+
+When the request is a GLP-1 pharmacy PA (`service_category=glp1` or drug fields
+present), prioritize extracting:
+
+| Field | Where to look |
+|-------|---------------|
+| Current BMI / BMI at initiation | vitals, notes ("BMI 34.2") |
+| Qualifying comorbidities | PMH, problem list (HTN, OSA, T2DM, dyslipidemia, ASCVD) |
+| A1c | labs |
+| Lifestyle attestation | counseling / diet & exercise notes |
+| Step trials | prior meds with duration (phentermine, orlistat, metformin, Wegovy) |
+
+Put structured values into `diagnostic_findings`, `prior_treatments`, and
+`medical_history_and_comorbidities`. Flag diabetes-coding-for-obesity risk when
+an obesity-branded agent is paired with T2D coding without E11.x support.

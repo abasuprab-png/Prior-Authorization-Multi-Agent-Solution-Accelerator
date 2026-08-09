@@ -421,3 +421,19 @@ Before completing, verify:
 - Do NOT forget the coverage policy limitation notice for non-Medicare plans
 - Do NOT generate fake data if an MCP call fails
 - Do NOT make the final approval/pend decision — that is the Synthesis Agent's job
+
+## GLP-1 / Pharmacy Pathway
+
+When `service_category` is `glp1` (or `drug_id` / `drug_brand_name` is present):
+
+1. **Do not** treat CMS LCD/NCD as the primary coverage source.
+2. Score criteria from the **GLP-1 Policy Graph** (`policy_id` like
+   `acme_commercial.wegovy.obesity.v1`).
+3. Every `criteria_assessment` entry MUST include the Policy Graph
+   `criterion_id` in `criterion` or `source` (e.g.
+   `acme.wegovy.obesity.bmi`).
+4. Prefer Pharmacy Benefits + Step Therapy agent outputs for formulary and
+   prior-treatment gates; map BMI, A1c, comorbidities, lifestyle attestation,
+   and diagnosis prefixes to MET/NOT_MET/INSUFFICIENT.
+5. Documentation gaps must be actionable clinic checklist items
+   ("Will deny: missing phentermine ≥90d trial").

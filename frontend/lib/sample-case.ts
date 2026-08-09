@@ -1,5 +1,6 @@
 import type { PriorAuthRequest } from "./types";
 
+/** Legacy medical PA demo (CT-guided lung biopsy). */
 export const SAMPLE_REQUEST: PriorAuthRequest = {
   patient_name: "John Smith",
   patient_dob: "1958-03-15",
@@ -34,4 +35,81 @@ export const SAMPLE_REQUEST: PriorAuthRequest = {
     "for tissue diagnosis. Risks including pneumothorax and bleeding were " +
     "discussed; patient consents to proceed.",
   insurance_id: "MCR-123456789A",
+};
+
+/** Complete Wegovy obesity packet — should be ready_to_submit on Acme. */
+export const SAMPLE_GLP1_READY: PriorAuthRequest = {
+  patient_name: "Maria Lopez",
+  patient_dob: "1984-07-22",
+  provider_npi: "1720180003",
+  diagnosis_codes: ["E66.01", "I10"],
+  procedure_codes: [],
+  clinical_notes:
+    "42-year-old female with class I obesity referred for Wegovy. " +
+    "BMI 34.2. PMH: hypertension, dyslipidemia. " +
+    "Completed lifestyle counseling with diet and exercise program for 6 months. " +
+    "Prior phentermine for 120 days with inadequate response. " +
+    "Patient motivated to continue behavioral therapy alongside pharmacotherapy.",
+  insurance_id: "ACME-99887766",
+  service_category: "glp1",
+  request_mode: "provider",
+  payer_id: "acme_commercial",
+  drug_id: "wegovy",
+  drug_brand_name: "Wegovy",
+  indication: "obesity",
+  bmi_current: 34.2,
+  bmi_at_initiation: 34.2,
+  comorbidities: ["hypertension", "dyslipidemia"],
+  lifestyle_attestation: true,
+  step_trials: [
+    { agent: "phentermine", days: 120, outcome: "inadequate_response" },
+  ],
+};
+
+/** Incomplete Zepbound packet — should surface deficiencies. */
+export const SAMPLE_GLP1_NEEDS_EVIDENCE: PriorAuthRequest = {
+  patient_name: "James Chen",
+  patient_dob: "1979-11-03",
+  provider_npi: "1720180003",
+  diagnosis_codes: ["E66.9"],
+  procedure_codes: [],
+  clinical_notes:
+    "46-year-old male requesting Zepbound for weight loss. BMI 31. " +
+    "No documented step therapy. Lifestyle counseling not attested.",
+  insurance_id: "ACME-11223344",
+  service_category: "glp1",
+  request_mode: "provider",
+  payer_id: "acme_commercial",
+  drug_id: "zepbound",
+  drug_brand_name: "Zepbound",
+  indication: "obesity",
+  bmi_current: 31,
+  comorbidities: [],
+  lifestyle_attestation: false,
+  step_trials: [],
+};
+
+/** Ozempic T2D — complete for Acme. */
+export const SAMPLE_GLP1_OZEMPIC: PriorAuthRequest = {
+  patient_name: "Aisha Rahman",
+  patient_dob: "1968-02-14",
+  provider_npi: "1720180003",
+  diagnosis_codes: ["E11.9"],
+  procedure_codes: [],
+  clinical_notes:
+    "58-year-old female with type 2 diabetes. A1c 8.1%. " +
+    "Metformin for 180 days with inadequate glycemic control. " +
+    "BMI 29.4. Discussed injectable GLP-1 therapy; patient consents.",
+  insurance_id: "ACME-55443322",
+  service_category: "glp1",
+  request_mode: "provider",
+  payer_id: "acme_commercial",
+  drug_id: "ozempic",
+  drug_brand_name: "Ozempic",
+  indication: "type2_diabetes",
+  bmi_current: 29.4,
+  a1c: 8.1,
+  comorbidities: ["type2_diabetes"],
+  lifestyle_attestation: true,
+  step_trials: [{ agent: "metformin", days: 180, outcome: "inadequate_response" }],
 };

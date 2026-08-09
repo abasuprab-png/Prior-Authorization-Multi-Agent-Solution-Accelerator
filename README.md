@@ -370,7 +370,8 @@ This solution accelerator is designed to be extended:
 | **Authentication** | Add identity management and RBAC | Custom implementation |
 | **Payer-specific policies** | Extend with commercial and MA plan rules | [Extending](./docs/extending.md) |
 | **EHR/EMR integration** | Connect via FHIR or HL7 interfaces | Custom implementation |
-| **New agents** | Add Pharmacy Benefits, Financial Review, etc. | [Extending](./docs/extending.md) |
+| **GLP-1 Access OS** | Provider-mode pharmacy PA (Policy Graph, deficiency checklist, ePA) | [prd/glp1-access-os.md](./prd/glp1-access-os.md), [docs/glp1/](./docs/glp1/) |
+| **New agents** | Add Pharmacy Benefits, Step Therapy, Financial Review, etc. | [Extending](./docs/extending.md) |
 | **New MCP servers** | Add CPT validator, drug formulary, etc. | [Extending](./docs/extending.md) |
 | **Decision rubric** | Switch from LENIENT to STRICT mode | [Extending](./docs/extending.md) |
 | **Notification letters** | Match your organization's letterhead format | [Extending](./docs/extending.md) |

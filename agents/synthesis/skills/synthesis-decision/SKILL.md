@@ -331,3 +331,29 @@ Organizations may configure Strict Mode where certain PEND outcomes become DENY:
 - Invalid ICD-10/CPT codes (Gate 2): PEND becomes DENY
 - Required criterion NOT_MET (Gate 3): PEND becomes DENY
 This is documented for future use. The current default is LENIENT mode.
+
+## GLP-1 Provider / Payer Modes
+
+When `service_category` is `glp1`, use mode-specific vocabulary and cite
+Policy Graph `criterion_id` values in the audit trail.
+
+### Provider mode (`request_mode=provider`, default)
+
+| Scenario | Recommendation |
+|----------|----------------|
+| Formulary not covered | `likely_noncovered` (+ preferred alternatives) |
+| Any critical deficiency / INSUFFICIENT evidence | `needs_evidence` |
+| All required criteria MET, step therapy satisfied | `ready_to_submit` |
+
+Never auto-submit to ePA when recommendation is `needs_evidence` or
+`likely_noncovered`.
+
+### Payer mode (`request_mode=payer`)
+
+| Scenario | Recommendation |
+|----------|----------------|
+| Not covered or required criterion NOT_MET (no insufficients) | `deny` |
+| Missing docs / INSUFFICIENT | `pend_for_review` |
+| All required criteria MET | `approve` |
+
+`synthesis_audit_trail.criterion_ids` MUST list every scored criterion_id.

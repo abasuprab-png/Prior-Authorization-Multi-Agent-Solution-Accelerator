@@ -69,6 +69,8 @@ const AGENT_CONFIG: Record<
   clinical: { label: "Clinical Reviewer", icon: Stethoscope },
   coverage: { label: "Coverage Agent", icon: FileSearch },
   synthesis: { label: "Synthesis Engine", icon: Brain },
+  pharmacy: { label: "Pharmacy Benefits", icon: FileSearch },
+  step_therapy: { label: "Step Therapy", icon: ClipboardList },
 };
 
 function PhaseIcon({

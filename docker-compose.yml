@@ -15,6 +15,8 @@ services:
       - HOSTED_AGENT_COVERAGE_URL=http://agent-coverage:8088
       - HOSTED_AGENT_COMPLIANCE_URL=http://agent-compliance:8088
       - HOSTED_AGENT_SYNTHESIS_URL=http://agent-synthesis:8088
+      - HOSTED_AGENT_PHARMACY_URL=http://agent-pharmacy:8088
+      - HOSTED_AGENT_STEP_THERAPY_URL=http://agent-step-therapy:8088
       # App settings
       - FRONTEND_ORIGIN=http://localhost:3000
       # OTel sensitive-data capture (PHI risk — local dev only).
@@ -123,6 +125,48 @@ services:
       - AZURE_OPENAI_DEPLOYMENT_NAME=${AZURE_OPENAI_DEPLOYMENT_NAME:-gpt-5.4}
       - APPLICATION_INSIGHTS_CONNECTION_STRING=${APPLICATION_INSIGHTS_CONNECTION_STRING:-}
       # OTel sensitive-data capture (PHI risk — local dev only). Default: false.
+      - ENABLE_OTEL_SENSITIVE_DATA=${ENABLE_OTEL_SENSITIVE_DATA:-false}
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8088/readiness"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  # ---------------------------------------------------------------------------
+  # Pharmacy Benefits Agent — GLP-1 formulary / Policy Graph
+  # ---------------------------------------------------------------------------
+  agent-pharmacy:
+    build:
+      context: ./agents/pharmacy
+      dockerfile: Dockerfile
+    ports:
+      - "8005:8088"
+    environment:
+      - AZURE_AI_PROJECT_ENDPOINT=${AZURE_AI_PROJECT_ENDPOINT}
+      - AZURE_OPENAI_DEPLOYMENT_NAME=${AZURE_OPENAI_DEPLOYMENT_NAME:-gpt-5.4}
+      - APPLICATION_INSIGHTS_CONNECTION_STRING=${APPLICATION_INSIGHTS_CONNECTION_STRING:-}
+      - ENABLE_OTEL_SENSITIVE_DATA=${ENABLE_OTEL_SENSITIVE_DATA:-false}
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8088/readiness"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  # ---------------------------------------------------------------------------
+  # Step Therapy Agent — GLP-1 prior-treatment verification
+  # ---------------------------------------------------------------------------
+  agent-step-therapy:
+    build:
+      context: ./agents/step-therapy
+      dockerfile: Dockerfile
+    ports:
+      - "8006:8088"
+    environment:
+      - AZURE_AI_PROJECT_ENDPOINT=${AZURE_AI_PROJECT_ENDPOINT}
+      - AZURE_OPENAI_DEPLOYMENT_NAME=${AZURE_OPENAI_DEPLOYMENT_NAME:-gpt-5.4}
+      - APPLICATION_INSIGHTS_CONNECTION_STRING=${APPLICATION_INSIGHTS_CONNECTION_STRING:-}
       - ENABLE_OTEL_SENSITIVE_DATA=${ENABLE_OTEL_SENSITIVE_DATA:-false}
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8088/readiness"]
